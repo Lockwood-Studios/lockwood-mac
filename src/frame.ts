@@ -5,6 +5,7 @@
  */
 
 import { pointerVerb } from './ui/text';
+import { version } from '../package.json';
 
 export interface FrameMeta {
   width: number;
@@ -108,6 +109,31 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, id: string, parent: H
   return e;
 }
 
+const COPYRIGHT_YEAR = 2026;
+const AUTHOR = 'J. Foster Lockwood';
+const AUTHOR_URL = 'https://fosterlockwood.com';
+
+/**
+ * The copyright and version strip along the bottom of the window. It lives in the stage so it
+ * fades in with the Mac and stays up in fullscreen, and the layout keeps the Mac clear of it.
+ */
+function mountFooter(stage: HTMLElement): HTMLElement {
+  const footer = el('footer', 'footer', stage);
+  footer.append(`© ${COPYRIGHT_YEAR} `);
+  const link = document.createElement('a');
+  link.href = AUTHOR_URL;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.textContent = AUTHOR;
+  footer.append(link, ' · ');
+  const ver = document.createElement('span');
+  ver.textContent = `v${version}`;
+  footer.append(ver);
+  // A click here is for the link, not the Mac's power switch.
+  footer.addEventListener('pointerdown', (e) => e.stopPropagation());
+  return footer;
+}
+
 async function loadMeta(): Promise<FrameMeta | null> {
   try {
     const r = await fetch(META_URL);
@@ -137,6 +163,7 @@ export async function mountFrame(): Promise<Frame> {
   const crt = el('div', 'crt', screen);
   const power = el('div', 'power', screen);
   power.textContent = `${pointerVerb()} to turn on`;
+  const footer = mountFooter(stage);
   if (meta) {
     const bezel = el('img', 'bezel', mac);
     bezel.alt = '';
@@ -155,7 +182,10 @@ export async function mountFrame(): Promise<Frame> {
   const layout = (): void => {
     const view = viewport();
     const vw = view.w;
-    const vh = view.h;
+    // The footer takes the bottom strip of what is visible; the Mac fits in the rest.
+    const fh = footer.offsetHeight;
+    const vh = Math.max(1, view.h - fh);
+    Object.assign(footer.style, { left: `${view.x}px`, top: `${view.y + vh}px`, width: `${vw}px` });
     if (!meta) {
       // No frame art: the screen is the whole window and Phaser centres the canvas in it.
       Object.assign(mac.style, { left: `${view.x}px`, top: `${view.y}px`, width: `${vw}px`, height: `${vh}px` });
