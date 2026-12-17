@@ -1,0 +1,53 @@
+# Turns every push into a playable build.
+#
+# The Studio Office reads the result of this workflow: when a group submits a commit as a build, the
+# Office waits for this run on that commit, downloads the artifact named "build", checks it and serves
+# it to the people allowed to play it. The name of the workflow, the name of the artifact and what is in
+# it (the dist folder, with index.html at its top level) are what the Office looks for, so keep them.
+#
+# This file is the CEO's to change. Agents cannot push changes to workflow files.
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+# Read the code, nothing else. This workflow holds no secrets and must never be given any:
+# it runs whatever code was pushed.
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the game
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install exactly what the lock file says
+        run: npm ci --ignore-scripts
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Check there is a page to play
+        run: test -f dist/index.html
+      - name: Keep the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build
+          path: dist
+          if-no-files-found: error
+          # The Studio Office copies each build it checks to the studio's own archive within minutes, so
+          # GitHub only needs to hold a run's result briefly (proposal 0003 in studio HQ).
+          retention-days: 30
