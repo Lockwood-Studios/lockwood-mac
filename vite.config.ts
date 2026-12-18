@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  // Relative base so the built site works at the domain root on Render and under a sub-path elsewhere.
+  // Relative base so the built site works at the domain root and under a sub-path (the studio's build player).
   base: './',
   server: { port: 5173, strictPort: true },
   // Keep Vite's hashed bundle out of /assets, which holds the game's art.
