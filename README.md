@@ -4,13 +4,16 @@ A browser point-and-click adventure in the spirit of Putt-Putt, Freddi Fish and
 Zoombinis. See `SPEC.md` for the design and `art/pixellab/` for the art
 hand-off notes.
 
-## Run it
+## How to build and run
+
+Needs Node 22 or newer. From the repo root:
 
 ```bash
-npm install
-npm run dev        # http://localhost:5173
+npm ci             # install exact versions from package-lock.json
+npm run dev        # dev server, http://localhost:5173
 npm run test       # unit tests (vitest)
-npm run build      # typecheck + production bundle in dist/
+npm run build      # typecheck, then production bundle in dist/ (index.html at its root)
+npm run preview    # serve dist/ locally to check the production build
 ```
 
 The game autosaves to `localStorage` after every change. "Save file" in the
