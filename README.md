@@ -20,16 +20,19 @@ The game autosaves to `localStorage` after every change. "Save file" in the
 HUD downloads the save as JSON, and "Load Game > Load from file..." restores it
 on another machine.
 
-## Deploy (Render static site)
+## Deploy
 
 The build is a plain static bundle in `dist/`, so it runs on any static host.
-`render.yaml` is a Render Blueprint for it:
+Lockwood Studios publishes it:
 
-1. Push the repo to GitHub.
-2. In Render choose **New > Blueprint** and pick the repo; it reads `render.yaml`
-   (build `npm ci && npm run build`, publish `dist`, Node 22). Or create a
-   **Static Site** by hand with those same settings.
-3. Every push to `main` redeploys; pull requests get preview URLs.
+1. Each build the studio submits is made by the Build workflow
+   (`.github/workflows/build.yml`) from a commit, and checked by QA in the
+   Studio Office.
+2. A build QA passes goes live on the game's alpha site,
+   https://lockwood-mac.alpha.lockwoodstudios.dev, and on its production site,
+   https://thelockwoodmac.com, which Cloudflare serves (`www` redirects there).
+   Both are switched to deploy by themselves; the owner can also deploy or roll
+   back a build from the game's page in the Office Manager.
 
 `vite.config.ts` uses a relative `base`, so the same `dist/` also works under a
 sub-path (GitHub Pages, S3 folders). The hashed JS bundle lands in `dist/bundle/`
