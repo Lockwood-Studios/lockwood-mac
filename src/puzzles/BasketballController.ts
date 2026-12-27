@@ -236,6 +236,8 @@ export class BasketballController {
     if (outcome !== 'made') playSfx('locked');
     const progress = recordShot(this.game, outcome);
     this.renderPanel();
+    // Kept before anyone speaks: Menu during a line ends the sequence there.
+    const result = progress === 'won' ? this.recordWin(this.game.shots) : 'kept';
     await this.scene.sayTheo(shotLine(outcome, this.rng));
     switch (progress) {
       case 'again':
@@ -247,7 +249,7 @@ export class BasketballController {
         this.beginAttempt();
         return;
       case 'won':
-        await this.win();
+        await this.win(result, this.game.shots);
         return;
       case 'lost':
         await this.scene.sayLucy("Aww, no basket that time. Let's catch our breath and try again!");
@@ -257,17 +259,20 @@ export class BasketballController {
     }
   }
 
-  private async win(): Promise<void> {
-    const replay = this.replay;
-    const shots = this.game?.shots ?? 0;
+  private recordWin(shots: number): ReturnType<typeof recordResult> {
     let result: ReturnType<typeof recordResult> = 'kept';
     store.update((s) => {
-      if (!replay) {
+      if (!this.replay) {
         removeItem(s, 'basketball', itemCount(s, 'basketball'));
         setFlag(s, FLAGS.basketballDone);
       }
       result = recordResult(s, 'basketball', shots);
     });
+    return result;
+  }
+
+  private async win(result: ReturnType<typeof recordResult>, shots: number): Promise<void> {
+    const replay = this.replay;
     playSfx('success');
     this.scene.lucy?.celebrate();
     this.stop();

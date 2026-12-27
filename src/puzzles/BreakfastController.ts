@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { kitchenContainers } from '../data/rooms/kitchen';
 import type { ContainerHotspot } from '../data/rooms';
 import { ITEMS } from '../data/items';
-import { addItem, FLAGS, isPickedUp, markPickedUp, removeItem, setFlag } from '../state/GameState';
+import { addItem, FLAGS, getFlag, isPickedUp, markPickedUp, removeItem, setFlag } from '../state/GameState';
 import { store } from '../state/Store';
 import { Rng } from '../systems/Rng';
 import { playSfx } from '../systems/Sfx';
@@ -107,8 +107,7 @@ export class BreakfastController {
       if (hasAllBreakfastItems(store.get())) {
         await this.scene.sayTheo("That's everything for breakfast. Let's bring it to Lucy!");
         // He carries it straight over to her rather than waiting to be told.
-        await this.walkToLucy();
-        await this.deliver();
+        await this.bringBreakfast();
       }
     } else if (content?.type === 'decoy' && firstTime) {
       playSfx(GAG_SPECS[content.gag].sfx);
@@ -255,12 +254,21 @@ export class BreakfastController {
       return;
     }
     if (hasAllBreakfastItems(state)) {
-      // Only reachable from a save made with everything in the backpack: the walk-in delivers otherwise.
-      await this.walkToLucy();
-      await this.deliver();
+      await this.bringBreakfast();
       return;
     }
     await this.scene.sayLucy(lucyRequestLine(missingBreakfastItems(state)));
+  }
+
+  /** Whether everything is found but was never handed over: Menu closed the room on the way to Lucy. */
+  get undelivered(): boolean {
+    const state = store.get();
+    return !getFlag(state, FLAGS.breakfastDone) && hasAllBreakfastItems(state);
+  }
+
+  async bringBreakfast(): Promise<void> {
+    await this.walkToLucy();
+    await this.deliver();
   }
 
   /** Theo goes and stands beside Lucy, on whichever side of her he is already on. */

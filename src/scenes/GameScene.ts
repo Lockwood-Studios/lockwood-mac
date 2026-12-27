@@ -433,6 +433,7 @@ export class GameScene extends Phaser.Scene {
       await this.sayTheo('Sure, Lucy! I just need to find a bowl, a spoon, cereal and milk.');
     }
     if (this.stale(gen)) return;
+    if (this.room.id === 'kitchen' && this.breakfast.undelivered) await this.breakfast.bringBreakfast();
     if (this.room.id === 'sport_court') await this.arriveAtCourt();
     if (this.stale(gen)) return;
     this.busy = false;
