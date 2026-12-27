@@ -27,6 +27,8 @@ const C={
  breakfast_talk:['kitchen_start',`for(const h of H.G().room.hotspots.filter(h=>h.kind==='container')){await H.hit(h.id);await H.until(()=>/^That's everything/.test(H.line())||!H.G()._busy,40);if(H.G()._busy)break}if(!H.line())throw new Error('breakfast line not reached');`],
  race:game('race_ready','race_track','Race'), tea:game('tea_ready','tea_set','Tea'),
  memory:game('memory_ready','shelves','Memory'), slide:game('slide_ready','slide','Slide'),
+ // Menu in the one frame where the room has asked for the slide and it has not started yet.
+ slide_starting:['slide_ready',`await H.hit('slide');await H.until(()=>H.g.scene._queue.some(q=>q.op==='start'&&q.keyA==='Slide'),20);`],
 };
 const names=process.argv.length>2?process.argv.slice(2):Object.keys(C);
 const {browser,page}=await open(url,{width:1000,height:800},+(process.env.MENU_PORT||24050)); let bad=0;

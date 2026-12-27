@@ -37,8 +37,9 @@ export class HudScene extends Phaser.Scene {
 
     makeButton(this, GAME_WIDTH - 66, SCENE_HEIGHT + 22, 'Save file', () => exportToFile(store.get()), { width: 116, height: 26 });
     makeButton(this, GAME_WIDTH - 66, SCENE_HEIGHT + 56, 'Menu', () => {
-      // The slide ride and the ending run in place of the room scene, so they have to be stopped too.
-      for (const key of ['Game', 'Slide', 'Race', 'Memory', 'Tea', 'Foyer']) if (this.scene.isActive(key)) this.scene.stop(key);
+      // The slide ride and the ending run in place of the room scene, so they have to be stopped too. All of
+      // them, active or not: one that is about to start this very frame would run on underneath the menu.
+      for (const key of ['Game', 'Slide', 'Race', 'Memory', 'Tea', 'Foyer']) this.scene.stop(key);
       this.scene.stop('Hud');
       this.scene.start('Intro', { menu: true });
     }, { width: 116, height: 26 });

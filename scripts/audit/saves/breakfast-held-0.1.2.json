@@ -1,0 +1,101 @@
+{
+ "version": 1,
+ "seed": 156953304,
+ "currentRoom": "kitchen",
+ "previousRoom": "bedroom",
+ "lucyJoined": true,
+ "inventory": [
+  {
+   "item": "basketball",
+   "count": 1
+  },
+  {
+   "item": "spoon",
+   "count": 1
+  },
+  {
+   "item": "bowl",
+   "count": 1
+  },
+  {
+   "item": "cereal",
+   "count": 1
+  },
+  {
+   "item": "milk",
+   "count": 1
+  }
+ ],
+ "flags": {
+  "hasBackpack": true,
+  "raceCarOnTrack": true,
+  "raceDone": true
+ },
+ "pickedUp": [
+  "bedroom:toy_car",
+  "bedroom:basketball",
+  "kitchen:drawer_3",
+  "kitchen:cabinet_2",
+  "kitchen:cabinet_3",
+  "kitchen:fridge"
+ ],
+ "unlocked": [],
+ "puzzles": {
+  "breakfast": {
+   "placements": {
+    "drawer_3": {
+     "type": "item",
+     "item": "spoon"
+    },
+    "cabinet_2": {
+     "type": "item",
+     "item": "bowl"
+    },
+    "cabinet_3": {
+     "type": "item",
+     "item": "cereal"
+    },
+    "fridge": {
+     "type": "item",
+     "item": "milk"
+    },
+    "drawer_4": {
+     "type": "decoy",
+     "gag": "ball"
+    },
+    "drawer_1": {
+     "type": "decoy",
+     "gag": "spider"
+    },
+    "drawer_2": {
+     "type": "decoy",
+     "gag": "mouse"
+    },
+    "cabinet_1": {
+     "type": "decoy",
+     "gag": "frog"
+    },
+    "cabinet_4": {
+     "type": "decoy",
+     "gag": "pots"
+    }
+   },
+   "opened": [
+    "drawer_1",
+    "drawer_2",
+    "drawer_4",
+    "drawer_3",
+    "cabinet_1",
+    "cabinet_2",
+    "cabinet_3",
+    "cabinet_4",
+    "fridge"
+   ],
+   "delivered": false
+  }
+ },
+ "records": {
+  "race": 18
+ },
+ "savedAt": "2026-12-27T23:19:53.746Z"
+}

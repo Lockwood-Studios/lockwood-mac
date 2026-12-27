@@ -126,7 +126,7 @@ export class TeaScene extends Phaser.Scene {
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => this.updateCursor(p));
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       showPanel(this, null);
-      this.dialogue.clear();
+      this.dialogue.close();
       this.fade.destroy();
       this.stopSway();
       this.clearSteam();
