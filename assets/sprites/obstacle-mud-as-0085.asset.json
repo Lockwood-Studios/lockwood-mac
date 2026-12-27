@@ -1,0 +1,17 @@
+{
+  "asset": "AS-0085",
+  "service": "PixelLab",
+  "model": "pixflux",
+  "kind": "sprite",
+  "prompt": "A flat splat of wet brown mud lying on the ground, wide irregular puddle with rounded lobes and three small separate droplets around it, glossy light highlights on top, much wider than tall, seen from slightly above. Chocolate brown with a lighter brown shine, chunky black outline, cartoon pixel art, 1990s children's adventure game, no ground, nothing else.",
+  "options": {
+    "size": 60
+  },
+  "made": "2026-12-27T21:42:18.612Z",
+  "by": "style",
+  "work_item": "W-0156",
+  "cost_usd": 0.006,
+  "credits": 1,
+  "license": "PixelLab, Tier 1 (Pixel Apprentice) plan, on 2026-12-27: The user owns the copyright to what is made, for commercial and non-commercial use; it may not be used to train other models, and use must follow the Open RAIL-M licence. PixelLab says it does not train on users' inputs or outputs without saying so in its interface.",
+  "sha256": "c03f436b084d89c9b16e4b53696783efab7245438297506f601a7d9f3af73716"
+}
