@@ -13,6 +13,7 @@ node scripts/audit/play.mjs                             # New Game to The End by
 for g in A B C D E F; do node scripts/audit/rec.mjs $g & done; wait   # clips' frames and sprite positions
 for g in G H I J K L; do node scripts/audit/rec.mjs $g & done; wait
 node scripts/audit/menu.mjs                              # Menu, then Resume, in every phase of every mini-game
+node scripts/audit/menu-live.mjs                         # the same mid-rocket and mid-basketball, in real time on dist/
 node scripts/audit/phone.mjs                            # the Mac shell, off, on, and at phone sizes
 python scripts/audit/sheets.py [C28 ...]                # labelled sheets (needs Pillow and numpy)
 ```
@@ -28,3 +29,6 @@ node scripts/audit/serve-build.mjs ../capture-build 24000
 `rec.mjs` names every clip (`A..`) and `sheets.py` every sheet (`C..`). The title clips (A02, A03) and the first menu
 stills are made by hand in the console with `H.start(id)`, `H.run(seconds)`, `H.stop()` and `H.still(id)`.
 Join a clip with `ffmpeg -framerate 30 -pattern_type glob -i 'frames/<clip>/*.png' ... <clip>.mp4`.
+
+`menu-live.mjs` is the one check here for the shipped files: serve `dist/` (`serve-build.mjs dist <port>`) and look at its
+pictures in `live/`. `cp.json` still comes from `play.mjs` on a dev server or capture build.

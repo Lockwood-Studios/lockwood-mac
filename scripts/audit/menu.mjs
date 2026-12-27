@@ -22,13 +22,15 @@ const C={
  memory:game('memory_ready','shelves','Memory'), slide:game('slide_ready','slide','Slide'),
 };
 const names=process.argv.length>2?process.argv.slice(2):Object.keys(C);
-const {browser,page}=await open(url,{width:1000,height:800},+(process.env.MENU_PORT||24050)); let bad=0;
-for(const n of names){
+const {browser,page}=await open(url,{width:1000,height:800},+(process.env.MENU_PORT||24050)); let bad=0, thrown=[]; page.on('pageerror',e=>thrown.push((e.stack||e.message).split('\n').slice(0,3).join(' | ')));
+for(const n of names){ thrown=[];
  await page.goto(url);await page.waitForSelector('#power');await page.waitForTimeout(400);await page.mouse.click(500,300);await page.waitForFunction(()=>window.H?.virt);await page.addScriptTag({path:HERE+'/games.js'});
  const r=await page.evaluate(`(async()=>{let at='setup';try{await H.mods();await H.load(${JSON.stringify(cp[C[n][0]])});await H.idle();const room=H.G().room.id;${C[n][1]}
   at='menu';H.up(580,456);await H.click(580,456);await H.run(2);if(!H.act('Intro')||H.act('Game'))throw new Error('menu did not open');
   at='resume';await H.click(320,330);await H.run(3);await H.idle();if(H.G().room.id!==room)throw new Error('resumed in '+H.G().room.id);
   if(${n.startsWith('rocket')}&&!H.G().children.list.some(o=>o.texture?.key==='rocket_flying'&&o.visible))throw new Error('no rocket on the launcher');
   return 'ok'}catch(e){return 'FAILED at '+at+': '+e.message}})()`);
- if(r!=='ok')bad++; console.log(n.padEnd(20),r)}
+ // The game can run on after an error in an awaited step, so an error on the page fails the case too.
+ const v=r==='ok'&&thrown.length?'FAILED, page error: '+thrown[0]:r;
+ if(v!=='ok')bad++; console.log(n.padEnd(20),v)}
 await browser.close();srv.close();process.exit(bad?1:0)
