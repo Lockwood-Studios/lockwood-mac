@@ -1,0 +1,21 @@
+# Art captures
+
+Plays the real game by mouse events in a headless Chromium and records it frame by frame at 640x480 and 30 frames a
+second, for before and after comparisons of the art. It changes nothing in the game.
+
+Time is stepped by hand (`H.step`), so a clip is exact however fast the machine is. `Date` follows the stepped time.
+
+```bash
+npm ci && (cd .. && npm i playwright-core)              # the client only; a Chromium must already be running
+npx vite --host 127.0.0.1 --port 24000 --strictPort &   # the dev server: it exposes window.__theo, a build does not
+export CDP=ws://...  AUDIT_OUT=/some/folder             # the browser's DevTools address, and where captures go
+node scripts/audit/play.mjs                             # New Game to The End by clicks; writes cp.json, room stills
+for g in A B C D E F; do node scripts/audit/rec.mjs $g & done; wait   # clips' frames and sprite positions
+for g in G H I J K L; do node scripts/audit/rec.mjs $g & done; wait
+node scripts/audit/phone.mjs                            # the Mac shell, off, on, and at phone sizes
+python scripts/audit/sheets.py [C28 ...]                # labelled sheets (needs Pillow and numpy)
+```
+
+`rec.mjs` names every clip (`A..`) and `sheets.py` every sheet (`C..`). The title clips (A02, A03) and the first menu
+stills are made by hand in the console with `H.start(id)`, `H.run(seconds)`, `H.stop()` and `H.still(id)`.
+Join a clip with `ffmpeg -framerate 30 -pattern_type glob -i 'frames/<clip>/*.png' ... <clip>.mp4`.
