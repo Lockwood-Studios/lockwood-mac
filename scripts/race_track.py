@@ -11,9 +11,10 @@ straight, the checkered start line and the blue booster halves either side of th
 near straight. Writes:
 
   public/assets/race/bg_0.png       the carpet with the track on it
-  public/assets/race/loop_front.png the loop's near rail alone, drawn over the car
+  public/assets/race/loop_front.png the loop's near edge alone, drawn over the car
                                     while it is in the loop (its top-left is written
-                                    into the JSON as loopFront)
+                                    into the JSON as loopFront). It is the picture's own
+                                    pixels, so nothing changes on the track when it shows
 """
 import json, math, os, sys
 from PIL import Image
@@ -31,6 +32,8 @@ floor = Image.new("RGB", (W, H))
 floor.paste(raw, (4, 0))
 floor.paste(raw.crop((0, 0, 1, 400)).resize((4, 400)), (0, 0))
 floor.paste(raw.crop((631, 0, 632, 400)).resize((4, 400)), (636, 0))
+# The render ends 12 rows short in white: carry the carpet down by mirroring the rows above.
+floor.paste(floor.crop((0, 376, W, 388)).transpose(Image.FLIP_TOP_BOTTOM), (0, 388))
 px = floor.load()
 
 st, end, loop, boost = geo["straight"], geo["end"], geo["loop"], geo["booster"]
@@ -53,11 +56,18 @@ BOX_DARK = (30, 84, 170)
 
 
 def ellipse_dist(cx, x, y):
-    """Signed distance-ish from the centreline of a half-ellipse end (positive outward)."""
-    dx, dy = x - cx, y - cy
-    # Scale to a circle of radius rx, so distance is measured in x pixels; good enough at ry/rx ~ 0.75.
-    d = math.hypot(dx, dy * end["rx"] / end["ry"])
-    return d - end["rx"]
+    """Signed distance from the centreline of a half-ellipse end (positive outward), so the track is as wide
+    all the way round as it is on the straights and the two meet without a step."""
+    dx, dy = abs(x - cx), abs(y - cy)
+    rx, ry = end["rx"], end["ry"]
+    t = math.atan2(dy * rx, dx * ry)
+    for _ in range(6):  # Newton's steps to the nearest point of the ellipse
+        c, s = math.cos(t), math.sin(t)
+        f = (rx * rx - ry * ry) * c * s - dx * rx * s + dy * ry * c
+        g = (rx * rx - ry * ry) * (c * c - s * s) - dx * rx * c - dy * ry * s
+        t = min(math.pi / 2, max(0, t - f / g)) if g else t
+    d = math.hypot(dx - rx * math.cos(t), dy - ry * math.sin(t))
+    return d if (dx / rx) ** 2 + (dy / ry) ** 2 > 1 else -d
 
 
 def flat_dist(x, y):
@@ -134,18 +144,10 @@ for y in range(int(ly - lr - bandHalf - 2), int(ly + lr + bandHalf + 3)):
         elif d > bandHalf - 4:
             c = OUTLINE
         elif d < -bandHalf + loop["lip"]:
-            # The near rail: this goes on the overlay, not the background.
-            inner = -bandHalf + loop["lip"]
-            if d < -bandHalf + 1:
-                c = OUTLINE
-            elif d < -bandHalf + loop["lip"] - 1:
-                c = RAIL if dither(x, y) else RAIL_LIGHT
-            else:
-                c = OUTLINE
+            # The near edge. The overlay is the same pixels, so a car behind it reads as inside the loop
+            # and nothing on the track changes when it comes and goes.
+            c = BED_SHADE if dither(x, y) else BED
             fpx[x, y] = c + (255,)
-            # Under the lip the background still shows the bed, so a car clipped by it reads as inside.
-            paint(x, y, BED_SHADE if dither(x, y) else BED)
-            continue
         else:
             c = BED_LIGHT if (abs(d) < 2 and dither(x, y)) else BED
         paint(x, y, c)

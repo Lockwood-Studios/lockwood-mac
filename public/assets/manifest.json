@@ -451,20 +451,22 @@
       "_note": "the slide ride: the view down the slide from its top platform; the bed's geometry is measured into SLIDE in src/puzzles/slide.ts"
     },
     "obstacle_leaf": {
-      "status": "placeholder",
+      "status": "redrawn",
       "size": [
         52,
         32
       ],
-      "_note": "a pile of autumn leaves on the slide"
+      "_note": "a heap of the ambient leaves, for the slide ride",
+      "file": "slide/obstacle_leaf.png"
     },
     "obstacle_mud": {
-      "status": "placeholder",
+      "status": "redrawn",
       "size": [
         60,
         26
       ],
-      "_note": "a mud splat on the slide"
+      "_note": "a wet mud splat, for the slide ride",
+      "file": "slide/obstacle_mud.png"
     },
     "bg_foyer": {
       "file": "foyer/bg_0.png",
@@ -509,7 +511,7 @@
     "race_loop_front": {
       "file": "race/loop_front.png",
       "status": "derived",
-      "_note": "the loop-the-loop's near rail alone, drawn over the car while it is in the loop; written by scripts/race_track.py"
+      "_note": "the loop's near edge, drawn over the car while it is in the loop: the same pixels as bg_race_0, so nothing on the track changes when it shows"
     },
     "car_top": {
       "file": "race/car_top.png",
@@ -690,6 +692,15 @@
         48
       ],
       "_note": "the teacup overfilled: tea over the rim, down the sides and on the saucer; shown from the spill until the level resets"
+    },
+    "heart": {
+      "file": "slide/heart.png",
+      "status": "redrawn",
+      "size": [
+        16,
+        14
+      ],
+      "_note": "the slide ride's bumps-left counter"
     }
   },
   "spritesheets": {
@@ -722,6 +733,14 @@
       "frameHeight": 96,
       "frames": 2,
       "_note": "hoop game: turned away toward the hoops, holding the ball up (frame 0), then arms up after the release with no ball (frame 1); the thrown ball is its own object"
+    },
+    "theo_stomp": {
+      "file": "characters/theo_stomp.png",
+      "status": "redrawn",
+      "frameWidth": 64,
+      "frameHeight": 96,
+      "frames": 2,
+      "_note": "the rocket stomp, facing us: in the air with knees tucked, then landing on bent knees"
     },
     "theo_slide": {
       "file": "characters/theo_slide.png",

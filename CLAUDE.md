@@ -56,7 +56,7 @@ you looked at in a browser.
 | `src/systems/` | Walking and path-finding, hitboxes, conditions, hints, dialogue, and the sound and music |
 | `src/placeholders/textures.ts` | Code-drawn stand-ins for any texture the manifest has no file for |
 | `public/assets/manifest.json` | Every texture key the game uses, its file, size and a note on how it is drawn |
-| `scripts/` | Python (Pillow) helpers for art: fitting a room render, overlaying hotspots, contact sheets of candidates |
+| `scripts/` | Python (Pillow) helpers for art: fitting a room render, overlaying hotspots, contact sheets of candidates. `scripts/audit/` plays and records every screen; `scripts/redraw/` lays old art beside new |
 
 ## Rules the code keeps
 

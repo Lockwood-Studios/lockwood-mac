@@ -28,7 +28,7 @@ import {
 } from '../puzzles/slide';
 
 /** Lucy sits just in front of Theo, a little nearer the camera. */
-const LUCY_D = RIDER_D + 0.05;
+const LUCY_D = RIDER_D + 0.1;
 const LANE_CHANGE_MS = 170;
 /** Seconds from the start before the first obstacle can matter; the steering tip shows meanwhile. */
 const INTRO_HOLD_MS = 1800;
