@@ -104,12 +104,7 @@ export class BreakfastController {
       });
       playSfx('pickup');
       await this.scene.sayTheo(`Found the ${def.name.toLowerCase()}!`);
-      if (hasAllBreakfastItems(store.get())) {
-        await this.scene.sayTheo("That's everything for breakfast. Let's bring it to Lucy!");
-        // He carries it straight over to her rather than waiting to be told.
-        await this.walkToLucy();
-        await this.deliver();
-      }
+      await this.bringBreakfast();
     } else if (content?.type === 'decoy' && firstTime) {
       playSfx(GAG_SPECS[content.gag].sfx);
       // It bolts for the door while Theo is still talking about it.
@@ -247,6 +242,18 @@ export class BreakfastController {
     });
   }
 
+  /**
+   * With everything in the backpack, Theo carries it straight over to Lucy rather than waiting to
+   * be told. Also called on entering the kitchen: Menu can end this at any step before the
+   * hand-over, and it starts again when the room next opens.
+   */
+  async bringBreakfast(): Promise<void> {
+    if (this.ensureState().delivered || !hasAllBreakfastItems(store.get())) return;
+    await this.scene.sayTheo("That's everything for breakfast. Let's bring it to Lucy!");
+    await this.walkToLucy();
+    await this.deliver();
+  }
+
   async talkToLucy(): Promise<void> {
     const st = this.ensureState();
     const state = store.get();
@@ -255,7 +262,7 @@ export class BreakfastController {
       return;
     }
     if (hasAllBreakfastItems(state)) {
-      // Only reachable from a save made with everything in the backpack: the walk-in delivers otherwise.
+      // Not expected, since entering the kitchen delivers it, but asking her must never be a dead end.
       await this.walkToLucy();
       await this.deliver();
       return;

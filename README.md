@@ -28,11 +28,13 @@ Lockwood Studios publishes it:
 1. Each build the studio submits is made by the Build workflow
    (`.github/workflows/build.yml`) from a commit, and checked by QA in the
    Studio Office.
-2. A build QA passes goes live on the game's alpha site,
-   https://lockwood-mac.alpha.lockwoodstudios.dev, and on its production site,
-   https://thelockwoodmac.com, which Cloudflare serves (`www` redirects there).
-   Both are switched to deploy by themselves; the owner can also deploy or roll
-   back a build from the game's page in the Office Manager.
+2. A build QA passes goes to the staging site,
+   https://lockwood-mac.staging.lockwoodstudios.dev, which is for the studio's
+   testers.
+3. After the merge, the build of `main` goes to staging and then, once the owner
+   approves it, to the production site, https://thelockwoodmac.com. Cloudflare
+   serves both (`www` redirects to production). The owner can also deploy or
+   roll back a build from the game's page in the Office Manager.
 
 `vite.config.ts` uses a relative `base`, so the same `dist/` also works under a
 sub-path (GitHub Pages, S3 folders). The hashed JS bundle lands in `dist/bundle/`

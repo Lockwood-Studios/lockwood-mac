@@ -22,12 +22,22 @@ It is a game for young children, made by a family for its own child, and publish
 
 ## How a change reaches players
 
-Merging into `main` is releasing. Render builds `main` and puts it live on the site at once; there is no staging.
-A pull request gets a preview address from Render, and the Build workflow (`.github/workflows/build.yml`) runs
-`npm test` and then the build on every push. The Studio Office takes the workflow's `build` artifact, the contents of
-`dist/`, for QA and the Builds page, where it is played in a sandbox with **no storage and no network**. The game must
-still start and play there: every use of `localStorage` stays inside a `try`, as in `src/state/SaveManager.ts` and
-`src/state/Settings.ts`, and assets load from relative paths (`base: './'` in `vite.config.ts`).
+Merging into `main` is not yet releasing. The Studio Office keeps two sites, both on Cloudflare: staging
+(https://lockwood-mac.staging.lockwoodstudios.dev, for the studio's testers) and production
+(https://thelockwoodmac.com, for everyone). A change climbs to them in this order:
+
+1. A group pushes a branch and submits its commit as a build. The Build workflow (`.github/workflows/build.yml`) runs
+   `npm test` and then the build, and the Office takes its `build` artifact, the contents of `dist/`.
+2. QA plays that build. On a pass it goes to the Builds page and to staging, and the Office opens the pull request.
+3. The CEO merges. The Office makes a build of `main`, which carries QA's pass when its files are the ones QA played,
+   and staging takes it.
+4. Production takes only a build of `main` that was live on staging, once the CEO approves it. So production can be
+   behind `main`: look at what each site runs (`read_environments` in the studio's tools) before saying a fix is live.
+
+No agent deploys, and the Office lists no Render service for the game. Play from the Builds page is in a sandbox with **no storage
+and no network**. The game must still start and play there: every use of `localStorage` stays inside a `try`, as in
+`src/state/SaveManager.ts` and `src/state/Settings.ts`, and assets load from relative paths (`base: './'` in
+`vite.config.ts`).
 
 ## Run and check
 
@@ -78,6 +88,10 @@ you looked at in a browser.
   controller has two ways to end: `stop()` gives the room back to the player, `close()` only lets go. Wait on
   `moveTheo`, `moveLucy`, `sayTheo` and `sayLucy`, which end a sequence when the room closes; after any other `await`,
   check `stale()`. `scripts/audit/menu.mjs` presses Menu in every phase: run it after changing a mini-game.
+- **Store first, then celebrate.** Anything after an awaited line, walk or animation may never run, so a win, a record or
+  a find goes into the store as soon as the game's rules decide it, before anyone speaks about it. A step that has to
+  wait (handing Lucy her breakfast) starts again when its room opens (`bringBreakfast`). `scripts/audit/menu-progress.mjs`
+  presses Menu in those moments and checks that nothing was lost.
 - **Sound is synthesised.** Effects (`src/systems/Sfx.ts`) and music (`src/systems/Music.ts`) are made from oscillators,
   with tunes written as data; there are no audio files to add.
 
