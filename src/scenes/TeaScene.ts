@@ -334,6 +334,8 @@ export class TeaScene extends Phaser.Scene {
       this.settling = false;
       return;
     }
+    // Stored before the tea is seen to pour: Menu can close the scene while it does.
+    const brag = events.includes('won') ? this.storeWin() : null;
     // The pot tips over the cup with its spout just above the rim: work back from the spout to where the base goes.
     const rim = { x: cup.image.x, y: cup.rect.y - 8 };
     const tip = this.spoutAt(potView, 0, 0, POUR_ANGLE);
@@ -372,7 +374,7 @@ export class TeaScene extends Phaser.Scene {
     } else if (events.includes('short')) {
       await this.spill(cup, 'short');
     } else if (events.includes('won')) {
-      await this.win();
+      await this.celebrateWin(brag);
       return;
     } else if (events.includes('levelDone')) {
       await this.levelDone();
@@ -414,19 +416,23 @@ export class TeaScene extends Phaser.Scene {
     this.renderPanel();
   }
 
-  private async win(): Promise<void> {
-    this.running = false;
-    setCursor(this, 'wait');
-    playSfx('success');
+  /** The win and its spills go into the save. Returns what Lucy says if it beat the old best. */
+  private storeWin(): string | null {
     const spills = this.spills;
     let result: ReturnType<typeof recordResult> = 'kept';
     store.update((s) => {
       setFlag(s, FLAGS.teaDone);
       result = recordResult(s, 'tea', spills);
     });
+    return beatLine('tea', result, spills);
+  }
+
+  private async celebrateWin(brag: string | null): Promise<void> {
+    this.running = false;
+    setCursor(this, 'wait');
+    playSfx('success');
     showPanel(this, { title: 'Tea party', big: 'Every cup full!' });
     await this.dialogue.sayOffscreen('A perfect tea party! Thank you, Theo!', { fill: 0xffe3f0, voice: 'lucy' });
-    const brag = beatLine('tea', result, spills);
     if (brag) await this.dialogue.sayOffscreen(brag, { fill: 0xffe3f0, voice: 'lucy' });
     await this.leave(true);
   }

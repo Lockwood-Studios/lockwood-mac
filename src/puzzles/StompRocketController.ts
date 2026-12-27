@@ -325,12 +325,13 @@ export class StompRocketController {
     this.scene.cameras.main.shake(100, 0.003);
     this.showAltitude(this.height);
     this.scene.lucy?.celebrate();
-    await this.scene.sayTheo(resultLine(this.height));
+    // Stored before anyone speaks: Menu during a line ends the sequence there.
     let result: ReturnType<typeof recordResult> = 'kept';
     store.update((s) => {
       result = recordResult(s, 'rocket', this.height);
     });
     const brag = beatLine('rocket', result, this.height);
+    await this.scene.sayTheo(resultLine(this.height));
     if (brag) await this.scene.sayLucy(brag);
     if (this.firstRun) {
       await this.scene.sayLucy(`Again! ${pointerVerb()} the launcher whenever you want to do it again!`);

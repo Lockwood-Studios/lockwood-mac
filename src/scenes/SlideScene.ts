@@ -279,15 +279,16 @@ export class SlideScene extends Phaser.Scene {
     setCursor(this, 'wait');
     for (const l of this.live) l.image.destroy();
     this.live = [];
-    await this.runOut();
-    this.finishing = false;
-    playSfx('success');
+    // Stored before the run-out: Menu can close the scene while the riders are still sliding.
     const bumps = this.hitCount;
     let result: ReturnType<typeof recordResult> = 'kept';
     store.update((s) => {
       setFlag(s, FLAGS.slideDone);
       result = recordResult(s, 'slide', bumps);
     });
+    await this.runOut();
+    this.finishing = false;
+    playSfx('success');
     await this.dialogue.say('Wheee! We made it all the way down!', this.theo.sprite.x, this.theo.sprite.y - this.theo.sprite.displayHeight, { voice: 'theo' });
     const brag = beatLine('slide', result, bumps);
     if (brag) await this.sayLucy(brag);

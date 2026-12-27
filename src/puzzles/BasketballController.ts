@@ -65,6 +65,8 @@ export class BasketballController {
   private rng = new Rng(1);
   /** Playing again after the hoops have already been beaten: the balls live at the court now. */
   private replay = false;
+  /** Set once this game's win is in the save, with what Lucy says if it beat the old best. */
+  private won: { brag: string | null } | null = null;
   /** Objects that live for the whole game, cleared together when it ends. */
   private objects: Phaser.GameObjects.GameObject[] = [];
 
@@ -100,6 +102,7 @@ export class BasketballController {
 
   private async start(replay: boolean): Promise<void> {
     this.replay = replay;
+    this.won = null;
     const seed = store.get().seed;
     this.rng = new Rng(seed).fork(`basketball:${Date.now()}`);
     this.game = newBasketballGame(new Rng(seed).fork('basketball'));
@@ -202,6 +205,9 @@ export class BasketballController {
       else if (ball.outcome === 'made' && ball.phase === 'net' && this.ballImage && !this.ballImage.getData('swished')) {
         this.ballImage.setData('swished', true);
         this.swish(hoop);
+        // The last basket wins the game, so it is kept now rather than when the ball comes to rest
+        // or Theo has spoken: Menu can close the room before either. This shot is not booked yet.
+        if (this.game.hoop === HOOPS.length - 1) this.storeWin(this.game.shots + 1);
       }
     }
   }
@@ -236,6 +242,7 @@ export class BasketballController {
     if (outcome !== 'made') playSfx('locked');
     const progress = recordShot(this.game, outcome);
     this.renderPanel();
+    if (progress === 'won') this.storeWin(this.game.shots);
     await this.scene.sayTheo(shotLine(outcome, this.rng));
     switch (progress) {
       case 'again':
@@ -247,7 +254,7 @@ export class BasketballController {
         this.beginAttempt();
         return;
       case 'won':
-        await this.win();
+        await this.celebrateWin();
         return;
       case 'lost':
         await this.scene.sayLucy("Aww, no basket that time. Let's catch our breath and try again!");
@@ -257,21 +264,26 @@ export class BasketballController {
     }
   }
 
-  private async win(): Promise<void> {
-    const replay = this.replay;
-    const shots = this.game?.shots ?? 0;
+  /** The win and its shot count go into the save, once a game. */
+  private storeWin(shots: number): void {
+    if (this.won) return;
     let result: ReturnType<typeof recordResult> = 'kept';
     store.update((s) => {
-      if (!replay) {
+      if (!this.replay) {
         removeItem(s, 'basketball', itemCount(s, 'basketball'));
         setFlag(s, FLAGS.basketballDone);
       }
       result = recordResult(s, 'basketball', shots);
     });
+    this.won = { brag: beatLine('basketball', result, shots) };
+  }
+
+  private async celebrateWin(): Promise<void> {
+    const replay = this.replay;
+    const brag = this.won?.brag ?? null;
     playSfx('success');
     this.scene.lucy?.celebrate();
     this.stop();
-    const brag = beatLine('basketball', result, shots);
     if (replay) {
       await this.scene.sayLucy(brag ?? 'Every hoop again! You are so good at this!');
       await this.scene.sayTheo(`${pointerVerb()} a hoop whenever you want another game.`);
