@@ -1,8 +1,9 @@
-"""Before and after sheets from two audit captures (scripts/audit), one row each.
+"""Before and after sheets from two audit captures (scripts/audit), one row each, then whole screens in pairs.
 
     python scripts/redraw/compare.py <captures before> <captures after> <output folder>
 Files that are missing stop the run, so a sheet never shows a guess.
 """
+import json
 import sys
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -33,15 +34,27 @@ SHEETS = {
     ],
     '4-toys-and-rooms': [
         ('5. The rocket you carry and its mouse pointer. 14. The silver key and the spoon', 3, [('stills/U_detail_stomp_rocket.png', (108, 402, 236, 442)), ('stills/U_detail_spoon.png', (68, 402, 148, 442)), ('stills/cursor_rocket.png', (0, 0, 50, 30))]),
-        ('13. The hammer in the memory boxes', 3, [(f(MEM, 165), (125, 25, 215, 105), (275, 25, 365, 105))]),
+        # No frame given: hammer() finds it.
+        ('13. The hammer in the memory boxes', 3, [(None, None)]),
         ('11. The tea message sits over the cup. The playhouse set is pink too', 1.5, [(f(TEA, 160), (0, 190, 580, 400)), (f(HOUSE, 100), (0, 200, 320, 400))]),
         ('14. The garage lamp, and the swing\'s line that never moved', 3, [(f(LAMP, 100), (370, 0, 470, 90)), (f(SWING, 45), (370, 110, 440, 250))]),
     ],
 }
 
 
+def hammer(root):
+    """The first open hammer in this capture: the boxes are shuffled every time, so it is never in the same place twice."""
+    for n, sprites in enumerate(json.loads((root / f'pos/{MEM}.json').read_text())):
+        for key, _, x, y, w, *_ in sprites:
+            if key == 'mem_hammer' and w > 60:
+                return f(MEM, n + 8), (x - 45, y - 45, x + 45, y + 35)
+    raise SystemExit(f'no hammer in {root}')
+
+
 def cell(root, item, s):
-    im = Image.open(root / item[0]).convert('RGB').crop(item[-1] if root == A else item[1])  # a third value is the box in the after picture, where it differs
+    if item[0] is None:
+        item = hammer(root)
+    im = Image.open(root / item[0]).convert('RGB').crop(item[1])
     return im.resize((round(im.width * s), round(im.height * s)), Image.NEAREST)
 
 
@@ -64,5 +77,22 @@ for name, rows in SHEETS.items():
                 x += c.width + 10
             y += max(c.height for c in cells) + 8
         y += 12
+    im.save(OUT / f'{name}.png', optimize=True)
+    print(name, im.size)
+
+
+# Whole screens as the player sees them, old beside new, three rows of two pairs.
+SCREENS = {
+    'screens-1-games': [('The slide', f(SLIDE, 200)), ('The race', f(RACE, 276)), ('Basketball', f(HOOP, 100)), ('The rocket stomp', f(ROCK, 339)), ('The tea party', f(TEA, 160)), ('The memory boxes', None)],
+    'screens-2-rooms': [('The ending', f(END, 113)), ('Walking', f(WALK, 108)), ('The playhouse', f(HOUSE, 100)), ('The garage', f(LAMP, 100)), ('The playground', f(SWING, 45)), ('The backpack', 'stills/S30_backpack_full_b.png')],
+}
+for name, screens in SCREENS.items():
+    im = Image.new('RGB', (4 * 650 + 30, 3 * 530 + 10), BG)
+    d = ImageDraw.Draw(im)
+    for i, (title, file) in enumerate(screens):
+        x, y = 10 + (i % 2) * 1320, 10 + (i // 2) * 530
+        for dx, label, root in ((0, 'Before', B), (650, 'After', A)):
+            d.text((x + dx, y), f'{title}: {label.lower()}', fill=INK if root == A else DIM, font=F(26))
+            im.paste(Image.open(root / (file or hammer(root)[0])).convert('RGB'), (x + dx, y + 38))
     im.save(OUT / f'{name}.png', optimize=True)
     print(name, im.size)

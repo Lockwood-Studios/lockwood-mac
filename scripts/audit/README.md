@@ -16,6 +16,14 @@ node scripts/audit/phone.mjs                            # the Mac shell, off, on
 python scripts/audit/sheets.py [C28 ...]                # labelled sheets (needs Pillow and numpy)
 ```
 
+To record a build instead of the dev server, make one that keeps `window.__theo` and serve it (`serve-build.mjs`); it
+differs from the shipped build by that one line. Two of them, old and new, make a before and after:
+
+```bash
+NODE_ENV=development npx vite build --mode development --outDir ../capture-build
+node scripts/audit/serve-build.mjs ../capture-build 24000
+```
+
 `rec.mjs` names every clip (`A..`) and `sheets.py` every sheet (`C..`). The title clips (A02, A03) and the first menu
 stills are made by hand in the console with `H.start(id)`, `H.run(seconds)`, `H.stop()` and `H.still(id)`.
 Join a clip with `ffmpeg -framerate 30 -pattern_type glob -i 'frames/<clip>/*.png' ... <clip>.mp4`.
