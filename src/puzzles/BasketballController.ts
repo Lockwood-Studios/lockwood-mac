@@ -68,6 +68,9 @@ export class BasketballController {
   /** Objects that live for the whole game, cleared together when it ends. */
   private objects: Phaser.GameObjects.GameObject[] = [];
 
+  /** The room has closed under this controller (Menu). Checked after every `await`: a line or a walk cut short still resolves. */
+  private closed = false;
+
   constructor(private scene: GameScene) {}
 
   get active(): boolean {
@@ -94,6 +97,7 @@ export class BasketballController {
       // The shots to beat, named before the first wind-up.
       const best = recallLine(state, 'basketball');
       if (best) await this.scene.sayLucy(best);
+      if (this.closed) return;
     }
     await this.start(replay);
   }
@@ -114,7 +118,9 @@ export class BasketballController {
       this.objects.push(this.scene.add.image(hoop.net.x, hoop.net.y, hoop.net.key).setOrigin(0).setDepth(NET_LAYER));
     }
     await this.takePosition();
+    if (this.closed) return;
     if (!replay) await this.scene.sayLucy(`${pointerVerb() === 'Tap' ? 'Touch' : 'Press'} and hold to wind up, let go to shoot!`);
+    if (this.closed) return;
     this.beginAttempt();
   }
 
@@ -123,6 +129,7 @@ export class BasketballController {
     if (!this.game) return;
     const stand = this.game.stands[this.game.hoop];
     await Promise.all([this.scene.moveTheo(stand), this.scene.moveLucy({ x: stand.x + LUCY_OFFSET.x, y: stand.y + LUCY_OFFSET.y })]);
+    if (this.closed) return;
     this.scene.lucy?.face(1);
     this.renderPanel();
   }
@@ -237,13 +244,17 @@ export class BasketballController {
     const progress = recordShot(this.game, outcome);
     this.renderPanel();
     await this.scene.sayTheo(shotLine(outcome, this.rng));
+    // Leaving while Theo talks about the shot still keeps a win.
+    if (this.closed && progress !== 'won') return;
     switch (progress) {
       case 'again':
         this.beginAttempt();
         return;
       case 'next':
         await this.scene.sayLucy(`Now the ${currentHoop(this.game).name}!`);
+        if (this.closed) return;
         await this.takePosition();
+        if (this.closed) return;
         this.beginAttempt();
         return;
       case 'won':
@@ -251,6 +262,7 @@ export class BasketballController {
         return;
       case 'lost':
         await this.scene.sayLucy("Aww, no basket that time. Let's catch our breath and try again!");
+        if (this.closed) return;
         this.stop();
         await this.scene.sayTheo(`${pointerVerb()} a hoop when we're ready to try again.`);
         return;
@@ -268,18 +280,22 @@ export class BasketballController {
       }
       result = recordResult(s, 'basketball', shots);
     });
+    if (this.closed) return;
     playSfx('success');
     this.scene.lucy?.celebrate();
     this.stop();
     const brag = beatLine('basketball', result, shots);
     if (replay) {
       await this.scene.sayLucy(brag ?? 'Every hoop again! You are so good at this!');
+      if (this.closed) return;
       await this.scene.sayTheo(`${pointerVerb()} a hoop whenever you want another game.`);
       return;
     }
     await this.scene.sayLucy('Yay! You got every hoop!');
     if (brag) await this.scene.sayLucy(brag);
+    if (this.closed) return;
     await this.scene.sayTheo('That was fun! We can play here again any time.');
+    if (this.closed) return;
     await this.scene.sayWhatsNext();
   }
 
@@ -315,9 +331,20 @@ export class BasketballController {
     for (let i = 1; i < 4; i++) g.fillRect(x, top + Math.round((METER_H * i) / 4), METER_W, 1);
   }
 
-  /** Ends the game, in whatever state it is in, and gives the room back to the player. */
-  stop(): void {
-    if (this.phase === 'idle') return;
+  /**
+   * The room is closing, perhaps in the middle of a shot. Phaser has already taken down its sprites,
+   * so this only lets go of what outlives the room.
+   */
+  close(): void {
+    this.closed = true;
+    if (!this.active) return;
+    this.phase = 'idle';
+    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    showPanel(this.scene, null);
+  }
+
+  /** Ends the game and gives the room back to the player. */
+  private stop(): void {
     this.phase = 'idle';
     if (this.game) this.scene.theo.setPosition(this.game.stands[this.game.hoop].x, this.game.stands[this.game.hoop].y);
     this.scene.theo.idle();
@@ -325,7 +352,7 @@ export class BasketballController {
     this.ball = null;
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     this.scene.capturePointer(null);
-    if (this.scene.scene.isActive()) playMusic('main');
+    playMusic('main');
     this.ballImage?.destroy();
     this.ballImage = undefined;
     for (const o of this.objects) o.destroy();

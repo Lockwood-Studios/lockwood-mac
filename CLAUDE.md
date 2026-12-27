@@ -71,6 +71,9 @@ you looked at in a browser.
   computer. A change to its shape bumps `SAVE_VERSION` in `src/config.ts` and adds a step to `migrate` in
   `src/state/SaveManager.ts`, with a test in `tests/save.test.ts` that loads the old shape. Moving or removing an item
   needs the same care (see how the stomp rocket's move to the garage is handled there).
+- **Menu can close a room at any moment.** By the time a scene's `SHUTDOWN` handler runs, Phaser has taken down its camera
+  and sprites, and an error there stops the whole game. A controller's `close()` touches neither, and its sequences check
+  `closed` after every `await`. `tests/leave-game.test.ts` and `scripts/audit/menu.mjs` check it.
 - **The graph matches the spec.** An exit added, removed or locked changes `SPEC.md`'s scene graph and the adjacency
   table in `tests/graph.test.ts` together.
 - **Sound is synthesised.** Effects (`src/systems/Sfx.ts`) and music (`src/systems/Music.ts`) are made from oscillators,

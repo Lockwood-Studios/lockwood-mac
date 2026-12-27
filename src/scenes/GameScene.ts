@@ -371,8 +371,10 @@ export class GameScene extends Phaser.Scene {
 
   private teardown(): void {
     this.generation++;
-    this.basketball.stop();
-    this.rocket.stop();
+    this.basketball.close();
+    this.rocket.close();
+    this.capture = null;
+    this.hoverKind = 'default';
     this.unwatchInventory?.();
     this.unwatchInventory = undefined;
     this.hints.stop();

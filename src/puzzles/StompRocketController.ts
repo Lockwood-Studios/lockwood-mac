@@ -60,6 +60,9 @@ export class StompRocketController {
   private skyT = 0;
   private firstRun = false;
 
+  /** The room has closed under this controller (Menu). Checked after every `await`: a line or a walk cut short still resolves. */
+  private closed = false;
+
   constructor(private scene: GameScene) {}
 
   get active(): boolean {
@@ -96,6 +99,7 @@ export class StompRocketController {
     this.scene.capturePointer({ down: () => this.onDown(), up: () => {} }, 'rocket');
     this.scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
     await Promise.all([this.scene.moveTheo(LAUNCHER.stand), this.scene.moveLucy(LAUNCHER.lucy)]);
+    if (this.closed) return;
     this.scene.lucy?.face(1);
     // The first time, the rocket comes out of the backpack as it goes onto the tube, and belongs
     // to the launcher from here on.
@@ -109,7 +113,9 @@ export class StompRocketController {
     // On a repeat launch Lucy names the height to beat before the wind-up starts.
     const best = this.firstRun ? null : recallLine(store.get(), 'rocket');
     if (best) await this.scene.sayLucy(best);
+    if (this.closed) return;
     await this.scene.sayLucy(`${pointerVerb()} as fast as you can to pump it up!`);
+    if (this.closed) return;
     this.phase = 'charge';
     this.renderPanel();
   }
@@ -184,6 +190,7 @@ export class StompRocketController {
     if (this.height === 0) {
       // No clicks: a sad little hop off the tube.
       await this.scene.sayTheo(resultLine(0));
+      if (this.closed) return;
       this.finish();
       return;
     }
@@ -330,11 +337,16 @@ export class StompRocketController {
     store.update((s) => {
       result = recordResult(s, 'rocket', this.height);
     });
+    // Leaving while Theo reads out the height still keeps it.
+    if (this.closed) return;
     const brag = beatLine('rocket', result, this.height);
     if (brag) await this.scene.sayLucy(brag);
+    if (this.closed) return;
     if (this.firstRun) {
       await this.scene.sayLucy(`Again! ${pointerVerb()} the launcher whenever you want to do it again!`);
+      if (this.closed) return;
       await this.scene.sayWhatsNext();
+      if (this.closed) return;
     }
     this.finish();
   }
@@ -368,20 +380,26 @@ export class StompRocketController {
     });
   }
 
-  /** Ends the game in whatever state it is in and gives the yard back. */
-  stop(): void {
-    if (this.phase === 'idle') return;
+  /**
+   * The room is closing, perhaps in the middle of a launch. Phaser has already taken down its camera
+   * and sprites, so this only lets go of what outlives the room; the rocket is put back on its tube
+   * when the room is next built.
+   */
+  close(): void {
+    this.closed = true;
+    if (!this.active) return;
+    this.phase = 'idle';
+    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    showPanel(this.scene, null);
+  }
+
+  /** Ends the launch and gives the yard back. */
+  private stop(): void {
     this.phase = 'idle';
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     this.scene.cameras.main.setScroll(0, 0);
     this.scene.capturePointer(null);
-    if (this.scene.scene.isActive()) playMusic('main');
-    // A rocket still in the air (the game was cut short) goes back on the tube.
-    if (this.rocket && this.rocket.originY !== 1) {
-      this.rocket.destroy();
-      this.rocket = undefined;
-      if (getFlag(store.get(), FLAGS.stompRocketDone)) this.placeRocketOnTube();
-    }
+    playMusic('main');
     for (const o of [...this.objects, ...this.sky]) o.destroy();
     this.objects = [];
     this.sky = [];
