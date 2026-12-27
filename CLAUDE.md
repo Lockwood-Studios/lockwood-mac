@@ -34,10 +34,10 @@ Merging into `main` is not yet releasing. The Studio Office keeps two sites, bot
 4. Production takes only a build of `main` that was live on staging, once the CEO approves it. So production can be
    behind `main`: look at what each site runs (`read_environments` in the studio's tools) before saying a fix is live.
 
-No agent deploys, and the Office lists no Render service for the game. Play from the Builds page is in a sandbox with **no storage
-and no network**. The game must still start and play there: every use of `localStorage` stays inside a `try`, as in
-`src/state/SaveManager.ts` and `src/state/Settings.ts`, and assets load from relative paths (`base: './'` in
-`vite.config.ts`).
+No agent deploys, and the Office lists no Render service for the game. Play from the Builds page is in a sandbox with
+**no storage and no network**. The game must still start and play there: every use of `localStorage` stays inside a
+`try`, as in `src/state/SaveManager.ts` and `src/state/Settings.ts`, and assets load from relative paths (`base: './'`
+in `vite.config.ts`).
 
 ## Run and check
 
