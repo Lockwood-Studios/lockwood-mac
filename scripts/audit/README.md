@@ -15,6 +15,7 @@ for g in G H I J K L; do node scripts/audit/rec.mjs $g & done; wait
 node scripts/audit/menu.mjs                              # Menu, then Resume, in every phase of every mini-game
 node scripts/audit/menu-progress.mjs                    # Menu just after a win or a find, then Resume: is it kept?
 node scripts/audit/menu-live.mjs                         # the same mid-rocket and mid-basketball, in real time on dist/
+node scripts/audit/menu-line-live.mjs                    # Menu in the line after a won memory game, in real time
 node scripts/audit/menu-fuzz.mjs 1                       # Menu at random moments; the number is the seed, 45 s each
 node scripts/audit/phone.mjs                            # the Mac shell, off, on, and at phone sizes
 python scripts/audit/sheets.py [C28 ...]                # labelled sheets (needs Pillow and numpy)

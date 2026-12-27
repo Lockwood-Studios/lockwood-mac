@@ -106,7 +106,7 @@ export class RaceScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       stopHum();
       showPanel(this, null);
-      this.dialogue.clear();
+      this.dialogue.close();
       this.fade.destroy();
       setCursor(this, 'default');
     });

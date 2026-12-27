@@ -63,6 +63,15 @@ export class Dialogue {
     return this.say(text, GAME_WIDTH / 2, SCENE_HEIGHT + 2, opts);
   }
 
+  /**
+   * Takes the bubble down because its scene is closing. Whatever waited for the line to end is let go
+   * rather than carried on: a won game would otherwise go back to its room, on top of the menu.
+   */
+  close(): void {
+    this.resolver = undefined;
+    this.clear();
+  }
+
   clear(): void {
     this.timer?.remove(false);
     this.timer = undefined;
