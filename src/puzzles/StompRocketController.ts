@@ -371,8 +371,7 @@ export class StompRocketController {
   /** Ends the game in whatever state it is in and gives the yard back. */
   stop(): void {
     if (this.phase === 'idle') return;
-    this.phase = 'idle';
-    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    this.close();
     this.scene.cameras.main.setScroll(0, 0);
     this.scene.capturePointer(null);
     if (this.scene.scene.isActive()) playMusic('main');
@@ -389,7 +388,16 @@ export class StompRocketController {
     this.sights = [];
     this.skyT = 0;
     this.lastShown = -1;
-    showPanel(this.scene, null);
     this.scene.theo.idle();
+  }
+
+  /**
+   * Lets go of the game because its scene is closing (the Menu button). Phaser has already taken
+   * the camera and the sprites by then, so this touches only what outlives them.
+   */
+  close(): void {
+    this.phase = 'idle';
+    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
+    showPanel(this.scene, null);
   }
 }
