@@ -87,8 +87,9 @@ you looked at in a browser.
   and Phaser destroys the camera and the sprites before `teardown()` runs; an error there freezes the whole game. So a
   controller has two ways to end: `stop()` gives the room back to the player, `close()` only lets go. Wait on
   `moveTheo`, `moveLucy`, `sayTheo` and `sayLucy`, which end a sequence when the room closes; after any other `await`,
-  check `stale()`. A mini-game with a scene of its own calls `dialogue.close()` on shutdown, never `clear()`, which lets the
-  sequence carry on and starts the room on top of the menu. `scripts/audit/menu.mjs` presses Menu in every phase: run it after changing a mini-game.
+  check `stale()`. A mini-game with a scene of its own calls `dialogue.close()` on shutdown, never `clear()`, which lets
+  the sequence carry on and starts the room on top of the menu. `scripts/audit/menu.mjs` presses Menu in every phase:
+  run it after changing a mini-game.
 - **Store first, then celebrate.** Anything after an awaited line, walk or animation may never run, so a win, a record or
   a find goes into the store as soon as the game's rules decide it, before anyone speaks about it. A step that has to
   wait (handing Lucy her breakfast) starts again when its room opens (`bringBreakfast`). `scripts/audit/menu-progress.mjs`
