@@ -18,7 +18,8 @@ python scripts/audit/sheets.py [C28 ...]                # labelled sheets (needs
 ```
 
 To record a build instead of the dev server, make one that keeps `window.__theo` and serve it (`serve-build.mjs`); it
-differs from the shipped build by that one line. Two of them, old and new, make a before and after:
+differs from the shipped build by that one line. Two of them, old and new, make a before and after. When several run at once, `RIG_PORT` and `MENU_PORT` move the ports
+that `play.mjs` and `menu.mjs` listen on, and `menu.mjs` takes case names, so its cases can be split between processes:
 
 ```bash
 NODE_ENV=development npx vite build --mode development --outDir ../capture-build

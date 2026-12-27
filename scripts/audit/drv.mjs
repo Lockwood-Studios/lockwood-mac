@@ -4,7 +4,7 @@ export const HERE=import.meta.dirname; export const W=path.resolve(process.env.A
 const CDP=process.env.CDP;
 export const srv=http.createServer((q,s)=>{const u=new URL(q.url,'http://x');s.setHeader('Access-Control-Allow-Origin','*');s.setHeader('Access-Control-Allow-Headers','*');
  if(q.method==='OPTIONS')return s.end(); const b=[];q.on('data',d=>b.push(d));q.on('end',()=>{const p=path.join(W,u.searchParams.get('p'));fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,Buffer.concat(b));s.end('ok')})});
-export async function open(url='http://127.0.0.1:'+(process.env.GAME_PORT||24000)+'/',vp={width:1280,height:1000},port=24001){
+export async function open(url='http://127.0.0.1:'+(process.env.GAME_PORT||24000)+'/',vp={width:1280,height:1000},port=+(process.env.RIG_PORT||24001)){
  await new Promise(r=>srv.listen(port,'127.0.0.1',r));
  const browser=await chromium.connectOverCDP(CDP); const ctx=await browser.newContext({viewport:vp}); const page=await ctx.newPage();
  page.on('pageerror',e=>console.log('PAGEERROR',e.message)); page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('CON',m.text().slice(0,200))});

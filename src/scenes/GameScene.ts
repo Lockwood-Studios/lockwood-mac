@@ -307,6 +307,20 @@ export class GameScene extends Phaser.Scene {
     return gen !== this.generation;
   }
 
+  /**
+   * One step of a mini-game's sequence (a walk, a line). Closing the scene ends the step, and the
+   * sequence with it: the promise then never resolves, so nothing after the `await` runs in a
+   * closed room or leaks into the room the player resumes.
+   */
+  private whileOpen(step: Promise<void>): Promise<void> {
+    const gen = this.generation;
+    return new Promise((resolve) => {
+      void step.then(() => {
+        if (!this.stale(gen)) resolve();
+      });
+    });
+  }
+
   wait(ms: number): Promise<void> {
     return new Promise((resolve) => this.time.delayedCall(ms, resolve));
   }
@@ -369,10 +383,15 @@ export class GameScene extends Phaser.Scene {
     this.openedContainers.clear();
   }
 
+  /**
+   * Runs when the scene shuts down, after Phaser has destroyed its cameras and everything drawn in
+   * it. An error thrown here stops Phaser's loop for good, so nothing here may use either.
+   */
   private teardown(): void {
     this.generation++;
-    this.basketball.stop();
-    this.rocket.stop();
+    this.basketball.close();
+    this.rocket.close();
+    this.hoverKind = 'default';
     this.unwatchInventory?.();
     this.unwatchInventory = undefined;
     this.hints.stop();
@@ -438,12 +457,12 @@ export class GameScene extends Phaser.Scene {
 
   /** Theo walks to a point on his own, routed around the furniture. */
   moveTheo(p: Pt): Promise<void> {
-    return this.theo.walkPath(findPath(this.walkMap, this.theo, p));
+    return this.whileOpen(this.theo.walkPath(findPath(this.walkMap, this.theo, p)));
   }
 
   moveLucy(p: Pt): Promise<void> {
     if (!this.lucy) return Promise.resolve();
-    return this.lucy.walkPath(findPath(this.walkMap, this.lucy, p), false);
+    return this.whileOpen(this.lucy.walkPath(findPath(this.walkMap, this.lucy, p), false));
   }
 
   /** Registers something a controller drew as part of the room, so it is cleared when the room changes. */
@@ -858,13 +877,13 @@ export class GameScene extends Phaser.Scene {
   // ---------- Presentation helpers used by controllers ----------
 
   sayTheo(text: string): Promise<void> {
-    return this.dialogue.say(text, this.theo.x, this.theo.y - this.theo.sprite.displayHeight, { voice: 'theo' });
+    return this.whileOpen(this.dialogue.say(text, this.theo.x, this.theo.y - this.theo.sprite.displayHeight, { voice: 'theo' }));
   }
 
   /** Nothing to say while Lucy is still asleep upstairs: her lines wait until she is here. */
   sayLucy(text: string): Promise<void> {
     if (!this.lucy) return Promise.resolve();
-    return this.dialogue.say(text, this.lucy.x, this.lucy.y - this.lucy.sprite.displayHeight, { fill: 0xffe3f0, voice: 'lucy' });
+    return this.whileOpen(this.dialogue.say(text, this.lucy.x, this.lucy.y - this.lucy.sprite.displayHeight, { fill: 0xffe3f0, voice: 'lucy' }));
   }
 
   /** Marks a container as opened. Nothing is drawn for it; the sound and what comes out are the feedback. */

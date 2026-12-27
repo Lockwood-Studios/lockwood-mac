@@ -73,6 +73,11 @@ you looked at in a browser.
   needs the same care (see how the stomp rocket's move to the garage is handled there).
 - **The graph matches the spec.** An exit added, removed or locked changes `SPEC.md`'s scene graph and the adjacency
   table in `tests/graph.test.ts` together.
+- **The Menu button can close a room at any moment.** It stops `GameScene` in the middle of a walk, a line or a mini-game,
+  and Phaser destroys the camera and the sprites before `teardown()` runs; an error there freezes the whole game. So a
+  controller has two ways to end: `stop()` gives the room back to the player, `close()` only lets go. Wait on
+  `moveTheo`, `moveLucy`, `sayTheo` and `sayLucy`, which end a sequence when the room closes; after any other `await`,
+  check `stale()`. `scripts/audit/menu.mjs` presses Menu in every phase: run it after changing a mini-game.
 - **Sound is synthesised.** Effects (`src/systems/Sfx.ts`) and music (`src/systems/Music.ts`) are made from oscillators,
   with tunes written as data; there are no audio files to add.
 

@@ -318,12 +318,11 @@ export class BasketballController {
   /** Ends the game, in whatever state it is in, and gives the room back to the player. */
   stop(): void {
     if (this.phase === 'idle') return;
-    this.phase = 'idle';
+    this.close();
     if (this.game) this.scene.theo.setPosition(this.game.stands[this.game.hoop].x, this.game.stands[this.game.hoop].y);
     this.scene.theo.idle();
     this.game = null;
     this.ball = null;
-    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     this.scene.capturePointer(null);
     if (this.scene.scene.isActive()) playMusic('main');
     this.ballImage?.destroy();
@@ -331,6 +330,15 @@ export class BasketballController {
     for (const o of this.objects) o.destroy();
     this.objects = [];
     this.meter = undefined;
+  }
+
+  /**
+   * Lets go of the game because its scene is closing (the Menu button). Phaser has already taken
+   * the sprites by then, so this touches only what outlives them.
+   */
+  close(): void {
+    this.phase = 'idle';
+    this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this);
     showPanel(this.scene, null);
   }
 }
