@@ -5,9 +5,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 B, A, OUT = map(Path, sys.argv[1:4])
-PARTS = [('1-2. The slide', 'A30_slide_full_win', 85, 385), ('2. Hearts after a bump', 'A29_slide_bumps_and_restart', 130, 330), ('3. The ending', 'A38_ending_foyer', 15, 190),
-         ('4. The race car', 'A21_race_full_win', 195, 345), ('6. Lucy walking', 'A31_theo_and_lucy_walk_right', 68, 144),
-         ('7. The shot', 'A27_hoops_short_long_made_win', 485, 600)]
+PARTS = [('1-2. The slide', 'A30_slide_full_win', 85, 265), ('2. Hearts after a bump', 'A29_slide_bumps_and_restart', 130, 260), ('3. The ending', 'A38_ending_foyer', 15, 190),
+         ('The race: car, track and loop', 'A21_race_full_win', 195, 365), ('6 and 12. Walking', 'A31_theo_and_lucy_walk_right', 68, 144),
+         ('7. The shot', 'A27_hoops_short_long_made_win', 485, 600), ('10. The stomp', 'A28_rocket_first_launch', 295, 390),
+         ('11. The tea message', 'A25_tea_party', 60, 230), ('14. The garage lamp', 'A18_garage_ambient_lamp_moth', 0, 90), ('14. The swing', 'A24_playground_ambient_swing', 0, 90)]
 p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1284x520', '-r', '30', '-i', '-',
                       '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', str(OUT)], stdin=subprocess.PIPE)
 font = ImageFont.load_default(size=22)

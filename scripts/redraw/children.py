@@ -183,29 +183,98 @@ def lucy_slide(back):
     return np.concatenate(out, 1), out
 
 
+def epx(a):
+    """Scale2x: doubles a sprite and rounds its corners without mixing colours."""
+    v = a.astype(np.int64)
+    k = (v[..., 0] << 24) | (v[..., 1] << 16) | (v[..., 2] << 8) | v[..., 3]
+    q = np.pad(k, 1, mode='edge')
+    up, dn, lf, rt, c = q[:-2, 1:-1], q[2:, 1:-1], q[1:-1, :-2], q[1:-1, 2:], k
+    o = np.repeat(np.repeat(a, 2, 0), 2, 1)
+    flat = (up != dn) & (lf != rt)
+    for m, src, dy, dx in ((flat & (lf == up), np.roll(a, 1, 1), 0, 0), (flat & (up == rt), np.roll(a, -1, 1), 0, 1),
+                           (flat & (lf == dn), np.roll(a, 1, 1), 1, 0), (flat & (dn == rt), np.roll(a, -1, 1), 1, 1)):
+        ys, xs = np.nonzero(m)
+        o[ys * 2 + dy, xs * 2 + dx] = src[ys, xs]
+    return o
+
+
+def enlarge(a, w, h):
+    """A sprite at a size that is not a whole multiple: up 8 times with clean edges, then sampled at the new pixels."""
+    big = epx(epx(epx(a)))
+    ys = ((np.arange(h) + .5) * big.shape[0] / h).astype(int)
+    xs = ((np.arange(w) + .5) * big.shape[1] / w).astype(int)
+    return big[ys][:, xs]
+
+
 def theo_shoot():
-    """The follow-through is the held-ball frame with the ball gone, so his head and height do not change."""
+    """The follow-through as it was, enlarged so his head and body match the frame where he holds the ball (the CEO's
+    choice, M-00779)."""
     s = load(SRC / 'theo_shoot.png')
     a, b = s[:, :64].copy(), s[:, 64:].copy()
-    y, x = np.indices((96, 64))
-    rgb = a[..., :3].astype(int)
-    ball = (rgb[..., 0] - rgb[..., 2] > 100) & (rgb[..., 1] < 135) & (rgb[..., 2] < 50) & (x > 35)
-    keep = (x <= 35) | (y >= 41) & (x <= 41) | (y >= 52) | (y >= 21) & (y <= 33) & (x <= 40) | (y > 33) & (y < 41) & (x <= 38)
-    body = a.copy()
-    body[~keep | ball & (y < 34)] = 0
-    m = body[..., 3] > 0
-    body[near(m) & ~m & (y < 44) & (x > 30) & (x < 44)] = (0, 0, 0, 255)
-    # The arm reaches as high as the ball was held, with the old follow-through's open hand.
-    skin = b[..., :3].astype(int)
-    arm = shaded(capsule(64, 96, (41, 45), (49, 26), 3.0, 2.3), SKIN)
-    palm = blank(64, 96)
-    paste(palm, b, 0, 0, (x >= 43) & (y < 26) & (y > 18) & (skin[..., 0] > 90) & (skin[..., 0] - skin[..., 2] > 40))
-    paste(arm, outlined(palm), 2, 2)
-    arm[24:27, 48:51] = (*SKIN[1], 255)
+    ys, xs = np.nonzero(b[..., 3])
+    cut = b[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    head = np.nonzero(b[..., 3].astype(bool)[:, 14:27].any(1))[0].min()   # the top of his hair, not of his fingers
+    feet = np.nonzero(a[..., 3])[0].max()
+    top = np.nonzero(a[:, 14:27, 3].any(1))[0].min()
+    k = (feet - top + 1) / (ys.max() - head + 1)
+    big = enlarge(cut, round(cut.shape[1] * k), round(cut.shape[0] * k))
     o = blank(64, 96)
-    paste(o, arm)
-    paste(o, body)
+    # Same soles, and the same left edge of the shirt.
+    left = lambda f, y0, y1: np.nonzero(f[y0:y1, :, 3].any(0))[0].min()
+    dy = feet + 1 - big.shape[0]
+    paste(o, big, 0, dy)
+    dx = left(a, 60, 76) - left(o, 60, 76)
+    o = paste(blank(64, 96), big, int(dx), dy)
     return np.concatenate([a, o], 1)
+
+
+GLASSES = ['smmms', 'mWWKm', 'mWgKm', 'mWBKm', 'smmms', 'lllll']
+LENS = {'s': SKIN[2], 'm': SKIN[1], 'l': SKIN[0], 'W': (243, 249, 250), 'B': (64, 98, 151), 'K': (16, 25, 38), 'g': (109, 166, 190)}
+
+
+def theo_walk():
+    """From the side his lenses were as dark as sunglasses: clear ones, with his eye behind them, in the same frames."""
+    s = load(SRC / 'theo.png')
+    # Each walk frame's near lens (its top left inside the frame) and the column of the far lens's white.
+    for x0, y0, fx, fy in ((165, 34, 174, 35), (228, 34, 237, 35), (292, 33, 302, 34), (355, 35, 364, 36)):
+        for y, row in enumerate(GLASSES):
+            for x, c in enumerate(row):
+                s[y0 + y, x0 + x, :3] = LENS[c]
+        for y in range(4):
+            s[fy + y, fx, :3] = LENS['W'] if y in (1, 2) else LENS['m']
+            s[fy + y, fx + 1, :3] = LENS['K'] if y in (1, 2) else LENS['m']
+    return s
+
+
+def theo_stomp():
+    """The rocket stomp, facing us: up with knees tucked and arms high, then down on bent knees with arms out."""
+    f = load(SRC / 'theo.png', (0, 0, 64, 96))
+    y, x = np.indices((96, 64))
+    top = f.copy()
+    top[(y >= 69) | (y >= 50) & (x < 22) | (y >= 50) & (x > 42)] = 0
+    legL, legR = f.copy(), f.copy()
+    legL[(y < 81) | (x > 30)] = 0
+    legR[(y < 81) | (x < 33)] = 0
+    shorts = f.copy()
+    shorts[(y < 68) | (y > 80) | (x < 20) | (x > 45) | (f[..., 0].astype(int) > f[..., 2].astype(int) + 20)] = 0
+    out = []
+    for up in (True, False):
+        o = blank(64, 96)
+        spread, drop, foot = (2, -1, -8) if up else (6, 6, 0)
+        if not up:   # shins, slanting out from the knees
+            for side, sx in ((-1, 24), (1, 39)):
+                paste(o, shaded(capsule(64, 96, (sx + side * 6, 79), (sx + side * 6, 88), 3.4), SKIN))
+        paste(o, legL, -spread, foot, y >= (86 if up else 84))
+        paste(o, legR, spread, foot, y >= (86 if up else 84))
+        for side, sx in ((-1, 26), (1, 38)):   # thighs in denim
+            knee = (sx + side * (4 if up else 7), 76 + (0 if up else 1))
+            paste(o, shaded(capsule(64, 96, (sx, 72 + drop), knee, 5.0, 5.2 if up else 4.6), DENIM))
+        paste(o, shorts, 0, drop, y < (77 if up else 74))
+        for side, sx, wx, wy in (((-1, 20, 8, 32), (1, 44, 56, 32)) if up else ((-1, 20, 6, 55), (1, 44, 58, 55))):
+            paste(o, raised(64, 96, (sx, 57 + drop), (wx, wy), side, SHIRT, palm=THEO_PALM))
+        paste(o, top, 0, drop)
+        out.append(o)
+    return np.concatenate(out, 1)
 
 
 def lucy_walk():
@@ -229,3 +298,5 @@ if __name__ == '__main__':
     save(lucy_slide(lf)[0], OUT / 'lucy_slide.png')
     save(theo_shoot(), OUT / 'theo_shoot.png')
     save(lucy_walk(), OUT / 'lucy.png')
+    save(theo_walk(), OUT / 'theo.png')
+    save(theo_stomp(), OUT / 'theo_stomp.png')

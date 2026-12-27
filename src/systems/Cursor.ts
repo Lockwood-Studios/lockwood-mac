@@ -175,42 +175,42 @@ function drawPlay(ctx: CanvasRenderingContext2D, done: boolean): void {
   }
 }
 
-/** The stomp rocket, nose up: shown while the player is pumping it. */
+/** The foam rocket, nose up, pixel for pixel the one in the backpack: shown while the player is pumping it. */
+const ROCKET_ROWS = [
+  '           KK',
+  '          KWWK',
+  '         KWWWGK',
+  '         KWWWGK',
+  '         KBBBBK',
+  '         KBBBBK',
+  '         KWWWGK',
+  '         KKKKKK',
+  '         KHOOSK',
+  '         KHOOSK',
+  '         KHOOSK',
+  '         KHOOSK',
+  '         KHOOSK',
+  '        KKHOOSKK',
+  '       KWKHOOSKGK',
+  '      KWWKHOOSKGGK',
+  '     KWWWKHWGSKGGGK',
+  '    KWWWWKHWGSKGGGGK',
+  '    KWWWWKHWGSKGGGGK',
+  '    KWWKKKHWGSKKKGGK',
+  '    KKKK KKWGKK KKKK',
+  '          KWGK',
+  '          KKKK',
+];
+const ROCKET_COLOURS: Record<string, string> = { K: '#000', O: '#ff9442', H: '#ffb870', S: '#d66020', W: '#fcfcfc', G: '#ccccd2', B: '#2c68b0' };
+
 function drawRocket(ctx: CanvasRenderingContext2D): void {
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#000';
-  // fins
-  ctx.fillStyle = '#f4f4f4';
-  ctx.beginPath();
-  ctx.moveTo(8, 15);
-  ctx.lineTo(3, 22);
-  ctx.lineTo(9, 21);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(16, 15);
-  ctx.lineTo(21, 22);
-  ctx.lineTo(15, 21);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  // body
-  ctx.fillStyle = '#f08a2a';
-  ctx.beginPath();
-  ctx.roundRect(8, 7, 8, 15, 2);
-  ctx.fill();
-  ctx.stroke();
-  // nose
-  ctx.fillStyle = '#f4f4f4';
-  ctx.beginPath();
-  ctx.moveTo(8, 8);
-  ctx.quadraticCurveTo(12, -1, 16, 8);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-  ctx.fillStyle = '#ffd08a';
-  ctx.fillRect(10, 10, 2, 5);
+  ROCKET_ROWS.forEach((row, y) => {
+    [...row].forEach((c, x) => {
+      if (!ROCKET_COLOURS[c]) return;
+      ctx.fillStyle = ROCKET_COLOURS[c];
+      ctx.fillRect(x, y, 1, 1);
+    });
+  });
 }
 
 /** A pink teapot tipped to pour: shown while the player is holding one at the tea party. */

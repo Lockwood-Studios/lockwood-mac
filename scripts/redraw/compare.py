@@ -12,29 +12,36 @@ BG, INK, DIM = (32, 30, 38), (255, 244, 220), (190, 180, 165)
 F = lambda n: ImageFont.load_default(size=n)
 f = lambda clip, n: f'frames/{clip}/{n:05d}.png'
 SLIDE, END, HOOP, RACE, WALK, ROCK = 'A30_slide_full_win', 'A38_ending_foyer', 'A27_hoops_short_long_made_win', 'A21_race_full_win', 'A31_theo_and_lucy_walk_right', 'A28_rocket_first_launch'
+TEA, MEM, LAMP, SWING, HOUSE = 'A25_tea_party', 'A26_memory_boxes', 'A18_garage_ambient_lamp_moth', 'A24_playground_ambient_swing', 'A19_playhouse_ambient'
 
 SHEETS = {
-    '1-slide': [
+    '1-slide-and-ending': [
         ('1. The riders: two children, not one', 3, [(f(SLIDE, 100), (200, 262, 350, 362)), (f(SLIDE, 200), (200, 262, 350, 362)), (f(SLIDE, 690), (245, 262, 395, 362))]),
         ('2. Leaves and mud: they were stacked boxes and a plank', 3, [(f(SLIDE, 520), (290, 260, 440, 350)), (f(SLIDE, 600), (290, 260, 440, 350)), (f(SLIDE, 100), (285, 290, 435, 380))]),
-        ('2. Hearts left on the status bar: three, then after bumps', 3, [(f(SLIDE, 520), (225, 440, 375, 475)), (f('A29_slide_bumps_and_restart', 200), (225, 440, 375, 475)), (f('A29_slide_bumps_and_restart', 300), (225, 440, 375, 475))]),
+        ('2. Hearts left: three, then after bumps', 3, [(f(SLIDE, 520), (225, 440, 375, 475)), (f('A29_slide_bumps_and_restart', 200), (225, 440, 375, 475)), (f('A29_slide_bumps_and_restart', 300), (225, 440, 375, 475))]),
+        ('3. The ending from behind, and the jump', 3, [(f(END, 51), (275, 265, 385, 375)), (f(END, 113), (255, 245, 420, 385)), (f(END, 119), (255, 245, 420, 385))]),
     ],
-    '2-children': [
-        ('3. The ending: brown limbs, crown spot and black shoe sole gone', 3, [(f(END, 38), (245, 290, 355, 400)), (f(END, 51), (275, 265, 385, 375)), (f(END, 51), (310, 290, 420, 400))]),
-        ('3. The jump: arms up, not thumbs out', 3, [(f(END, 113), (255, 245, 420, 385)), (f(END, 119), (255, 245, 420, 385))]),
-        ('6. Lucy walking: her far leg was black; one hair colour all round', 4, [(f(WALK, 84), (20, 265, 100, 350)), (f(WALK, 96), (68, 265, 148, 350)), (f(WALK, 108), (110, 265, 190, 350))]),
-        ('7. The shot: he no longer shrinks when he lets go', 3, [(f(HOOP, 90), (225, 245, 335, 350)), (f(HOOP, 100), (225, 245, 335, 350)), (f(HOOP, 520), (256, 245, 366, 350))]),
+    '2-race': [
+        ('The black ring in the loop is gone', 2.5, [(f(RACE, 264), (210, 5, 390, 175)), (f(RACE, 276), (210, 5, 390, 175)), (f(RACE, 312), (210, 5, 390, 175))]),
+        ('4. One race car everywhere. 9. A track with no steps in it', 2.5, [(f(RACE, 215), (270, 290, 450, 370)), (f(RACE, 215), (110, 120, 290, 200)), (f(RACE, 215), (400, 290, 580, 370))]),
+        ('9. The booster button shows the booster. 8. No white strip', 2.5, [(f(RACE, 215), (360, 375, 540, 480)), ('stills/S22_memory.png', (0, 320, 180, 425))]),
     ],
-    '3-toys': [
-        ('4. One race car everywhere, and it shows on the track', 3, [(f(RACE, 215), (270, 300, 430, 375)), (f(RACE, 276), (220, 10, 380, 85)), ('stills/S20_race.png', (360, 400, 520, 475))]),
-        ('5. The stomp rocket: the one you carry is the one that flies', 3, [('stills/U_detail_stomp_rocket.png', (60, 400, 300, 480)), (f(ROCK, 200), (430, 250, 600, 370))]),
-        ('8. White strip under the race and memory pictures', 1.5, [('stills/S20_race.png', (0, 330, 320, 420)), ('stills/S22_memory.png', (0, 330, 320, 420))]),
+    '3-children': [
+        ('7. The shot: your old picture, enlarged to the right size', 3, [(f(HOOP, 90), (225, 245, 335, 350)), (f(HOOP, 100), (225, 245, 335, 350)), (f(HOOP, 520), (256, 235, 366, 340))]),
+        ('10. The stomp: a jump and a landing', 3, [(f(ROCK, 326), (440, 220, 570, 385)), (f(ROCK, 334), (440, 220, 570, 385)), (f(ROCK, 339), (440, 255, 570, 420))]),
+        ('6. Lucy walking. 12. Theo\'s glasses from the side', 4, [(f(WALK, 84), (40, 245, 130, 345)), (f(WALK, 96), (85, 245, 175, 345)), (f(WALK, 108), (127, 245, 217, 345))]),
+    ],
+    '4-toys-and-rooms': [
+        ('5. The rocket you carry and its mouse pointer. 14. The silver key and the spoon', 3, [('stills/U_detail_stomp_rocket.png', (108, 402, 236, 442)), ('stills/U_detail_spoon.png', (68, 402, 148, 442)), ('stills/cursor_rocket.png', (0, 0, 50, 30))]),
+        ('13. The hammer in the memory boxes', 3, [(f(MEM, 165), (125, 25, 215, 105), (275, 25, 365, 105))]),
+        ('11. The tea message sits over the cup. The playhouse set is pink too', 1.5, [(f(TEA, 160), (0, 190, 580, 400)), (f(HOUSE, 100), (0, 200, 320, 400))]),
+        ('14. The garage lamp, and the swing\'s line that never moved', 3, [(f(LAMP, 100), (370, 0, 470, 90)), (f(SWING, 45), (370, 110, 440, 250))]),
     ],
 }
 
 
 def cell(root, item, s):
-    im = Image.open(root / item[0]).convert('RGB').crop(item[1])
+    im = Image.open(root / item[0]).convert('RGB').crop(item[-1] if root == A else item[1])  # a third value is the box in the after picture, where it differs
     return im.resize((round(im.width * s), round(im.height * s)), Image.NEAREST)
 
 

@@ -28,6 +28,9 @@ export const LAUNCHER = {
 };
 
 const ROCKET_KEY = 'rocket_flying';
+/** Theo's stomp: knees tucked in the air (0), then down on bent knees (1), held this long before he stands up to watch. */
+const STOMP_SHEET = 'theo_stomp';
+const STOMP_HOLD_MS = 420;
 /** The sky above the yard: its colour at the top of the art, fading to the deep blue of the upper air. */
 const SKY_LOW = 0x77bfe5;
 const SKY_HIGH = 0x1c2c6e;
@@ -155,6 +158,7 @@ export class StompRocketController {
     showPanel(this.scene, { title: 'Stomp!', big: `${this.clicks} ${this.clicks === 1 ? 'pump' : 'pumps'}` });
     const theo = this.scene.theo;
     theo.face(-1);
+    theo.pose(STOMP_SHEET, 0);
     await new Promise<void>((resolve) =>
       this.scene.tweens.add({
         targets: theo.sprite,
@@ -169,6 +173,10 @@ export class StompRocketController {
       this.scene.tweens.add({ targets: theo.sprite, y: LAUNCHER.pad.y, duration: 120, ease: 'Quad.easeIn', onComplete: () => resolve() }),
     );
     theo.setPosition(LAUNCHER.pad.x, LAUNCHER.pad.y);
+    theo.pose(STOMP_SHEET, 1);
+    this.scene.time.delayedCall(STOMP_HOLD_MS, () => {
+      if (this.active) theo.idle();
+    });
     // Standing on the pad, he is in front of the launcher and the rocket on it.
     theo.sprite.setDepth(LAUNCHER.at.y + 2);
     playSfx('stomp');

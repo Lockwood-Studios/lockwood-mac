@@ -166,6 +166,131 @@ def to_the_edge(name):
     return a
 
 
+BOOSTER = [
+    '........................',
+    '..KKKKKKKKKKKKKKKKKKKK..',
+    '..KLLLLLLLLLLLLLLLLLLK..',
+    '..KUUUUUUUUUUUUUUUUUDK..',
+    '..KUUUUUUUUUUUUUUUUUDK..',
+    '..KDDDDDDDDDDDDDDDDDDK..',
+    'KKKKKKKKKKKKKKKKKKKKKKKK',
+    'RRRRRRRRRRRRRRRRRRRRRRRR',
+    'KKKKKKKKKKKKKKKKKKKKKKKK',
+    'OOOGHOOGHOOGHOOGHOOGHOOO',
+    'OOOGHOOGHOOGHOOGHOOGHOOO',
+    'PPPGHPPGHPPGHPPGHPPGHPPP',
+    'OOOGHOOGHOOGHOOGHOOGHOOO',
+    'OOOGHOOGHOOGHOOGHOOGHOOO',
+    'KKKKKKKKKKKKKKKKKKKKKKKK',
+    'RRRRRRRRRRRRRRRRRRRRRRRR',
+    'KKKKKKKKKKKKKKKKKKKKKKKK',
+    '..KLLLLLLLLLLLLKKKKLLK..',
+    '..KUUUUUUUUUUUKeeggKUK..',
+    '..KUUUUUUUUUUUKegggKUK..',
+    '..KUUUUUUUUUUUKggggKDK..',
+    '..KDDDDDDDDDDDDKKKKDDK..',
+    '..KKKKKKKKKKKKKKKKKKKK..',
+    '........................',
+]
+SPOON = [
+    '........................', '........................',
+    '...............KKKK.....', '.............KKWWGGK....', '............KWWGGGGSK...', '............KWGGGGGSK...', '...........KWGGGGGSDK...',
+    '...........KWGGGGSSDK...', '...........KGGGGSSDK....', '...........KGSSSSDKK....', '...........KDSDDDKK.....', '..........KWGKKKK.......',
+    '.........KWGDK..........', '........KWGDK...........', '.......KWGDK............', '......KWGDK.............', '.....KWGDK..............',
+    '....KWGDK...............', '...KWGGK................', '..KWGGDK................', '..KGGDK.................', '...KKK..................',
+    '........................', '........................',
+]
+KEY = [
+    '........................', '........................',
+    '............KKKKKKKKK...', '............KWWWWWWSK...', '............KWGGGGSDK...', '............KWGKKGSDK...', '............KWK..KSDK...',
+    '............KWK..KSDK...', '............KWGKKSSDK...', '............KGGGSSSDK...', '...........KWGSDDDDDK...', '..........KWGDKKKKKK....',
+    '.........KWGDK..........', '........KWGDK...........', '.......KWGDK............', '......KWGGDKK...........', '.....KWGDGSDK...........',
+    '....KWGDKKDK............', '...KWGGDKKK.............', '...KGDGSDK..............', '...KKKKDK...............', '......KK................',
+    '........................', '........................',
+]
+ROLLERS = {'K': (24, 14, 8), 'L': (110, 180, 250), 'U': (52, 130, 228), 'D': (30, 84, 170), 'R': (196, 78, 22), 'O': (247, 140, 46), 'P': (255, 170, 80),
+           'G': (150, 150, 160), 'H': (90, 90, 100), 'g': (93, 255, 74), 'e': (216, 255, 208)}
+SILVER = {'K': (0, 0, 0), 'W': (250, 252, 255), 'G': (206, 212, 224), 'S': (160, 168, 186), 'D': (112, 118, 140)}
+
+
+def drawn(rows, col):
+    a = blank(24, 24)
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c in col:
+                a[y, x] = (*col[c], 255)
+    return a
+
+
+def hammer():
+    """The handle was the cardboard's own brown with a brown outline: an ink outline and a light edge."""
+    a = load(SRC / 'memory/hammer.png')
+    y, x = np.indices(a.shape[:2])
+    on = a[..., 3] > 0
+    rim = on & near(~on)
+    handle = on & (y - x > 1) & (y > 9)
+    a[rim] = (0, 0, 0, 255)
+    inner = handle & ~rim
+    a[inner, :3] = (232, 150, 78)
+    a[inner & np.roll(rim, 1, 1), :3] = (255, 226, 172)
+    a[inner & np.roll(rim, -1, 1), :3] = (186, 96, 48)
+    return a
+
+
+def lamp():
+    """Only the lamp: the scraps of ceiling and wall cut out with it go, and the bulb glows instead of being a blank."""
+    a = load(SRC / 'garage/lamp.png')
+    lab, n = ndimage.label(a[..., 3] > 0)
+    sizes = ndimage.sum(np.ones(lab.shape), lab, range(1, n + 1))
+    keep = np.zeros(lab.shape, bool)
+    for i, size in enumerate(sizes, 1):
+        rgb = a[lab == i][:, :3].mean(0)
+        if size > 150 or rgb.min() > 200 or rgb.max() < 45:
+            keep |= lab == i
+    a[~keep] = 0
+    bulb = keep & (a[..., :3].min(-1) > 200) & (np.indices(lab.shape)[0] > 40)
+    ys, xs = np.nonzero(bulb)
+    cx, cy = xs.mean(), ys.mean() + 1
+    y, x = np.indices(lab.shape)
+    d = np.hypot(x - cx, y - cy)
+    a[bulb, :3] = (255, 214, 120)
+    a[bulb & (d < 5), :3] = (255, 236, 170)
+    a[bulb & (d < 3), :3] = (255, 252, 232)
+    e = near(bulb) & (a[..., 3] == 0)
+    a[e] = (150, 92, 46, 255)
+    return a
+
+
+def no_still_chain():
+    """The old painted swing's chain hung still beside the moving one: the wall, porch and trees go on behind it."""
+    a = load(SRC / 'playground/bg_0.png')
+    a[128:225, 412] = a[128:225, 411]
+    a[128:225, 413] = a[128:225, 414]
+    return a
+
+
+def pink_tea_set():
+    """The tea set in the playhouse, in the pink of the one on the table in the game."""
+    a = load(SRC / 'playhouse/bg_0.png')
+    x0, y0, x1, y1 = 88, 238, 200, 298
+    s = a[y0:y1, x0:x1]
+    lab, _ = ndimage.label(s[..., :3].max(-1) > 40)
+    ramp = [(0, (110, 40, 46)), (95, (182, 68, 64)), (125, (189, 82, 68)), (150, (214, 98, 88)), (172, (232, 115, 105)), (192, (243, 150, 136)), (222, (252, 208, 190)), (255, (255, 240, 230))]
+    for seed in ((248, 149), (262, 152), (276, 112), (258, 162), (270, 180), (282, 145), (277, 180), (288, 146), (257, 168), (279, 157)):
+        i = lab[seed[0] - y0, seed[1] - x0]
+        if not i:
+            continue
+        m = lab == i
+        assert m.sum() < 700, seed
+        rgb = s[m][:, :3].astype(float)
+        lum = rgb @ (.35, .5, .15)
+        tea = (rgb[:, 0] < 160) & (rgb[:, 1] < 70)
+        new = np.stack([np.interp(lum, [r[0] for r in ramp], [r[1][c] for r in ramp]) for c in range(3)], 1)
+        new[tea] = rgb[tea]
+        s[m, :3] = new.astype(np.uint8)
+    return a
+
+
 if __name__ == '__main__':
     save(art(CAR_TOP), OUT / 'race/car_top.png')
     save(art(CAR_SIDE), OUT / 'race/car_side.png')
@@ -174,7 +299,13 @@ if __name__ == '__main__':
     save(leaves(), OUT / 'slide/obstacle_leaf.png')
     save(mud(), OUT / 'slide/obstacle_mud.png')
     save(heart(), OUT / 'slide/heart.png')
-    for n in ('race/bg_0.png', 'memory/bg_0.png'):
-        im = Image.fromarray(to_the_edge(n)).convert('RGB')
+    save(drawn(BOOSTER, ROLLERS), OUT / 'race/booster_icon.png')
+    save(drawn(SPOON, SILVER), OUT / 'items/spoon.png')
+    save(drawn(KEY, SILVER), OUT / 'items/garage_key.png')
+    save(hammer(), OUT / 'memory/hammer.png')
+    save(lamp(), OUT / 'garage/lamp.png')
+    # The race picture and the loop's near rail come from scripts/race_track.py.
+    for n, a in (('memory/bg_0.png', to_the_edge('memory/bg_0.png')), ('playground/bg_0.png', no_still_chain()), ('playhouse/bg_0.png', pink_tea_set())):
+        im = Image.fromarray(a).convert('RGB')
         (OUT / n).parent.mkdir(parents=True, exist_ok=True)
         im.save(OUT / n, optimize=True)

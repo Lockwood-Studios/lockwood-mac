@@ -17,7 +17,8 @@ Raw render kept as `art/pixellab/raw/race_floor_seed31.png`. The track itself is
 PixelLab art: `scripts/race_track.py` fits the render to 640x400 the way `fit_room.py` does and
 rasterises the track over it from the JSON, so the car's path and the picture cannot drift
 apart. Rerun the script after changing the geometry. It also writes `race/loop_front.png`, the
-loop's near rail alone, which the scene draws over the car while it is in the loop.
+loop's near edge, which the scene draws over the car while it is in the loop. Since W-0156 that edge is
+the picture's own pixels, because a rail drawn only while the car was inside flashed up as a black ring.
 
 ## The car
 

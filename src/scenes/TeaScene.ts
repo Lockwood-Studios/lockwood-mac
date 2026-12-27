@@ -395,7 +395,8 @@ export class TeaScene extends Phaser.Scene {
       puddle.fillEllipse(cup.image.x, cup.image.y + 3, cup.rect.width * 1.6, 12);
       this.tweens.add({ targets: puddle, alpha: 0, delay: SPILL_MS - 400, duration: 400, onComplete: () => puddle.destroy() });
     }
-    await this.dialogue.sayOffscreen(spillLine(why), { voice: 'theo', duration: SPILL_MS });
+    // Said over the cup it is about, so the spill (or the gap that is left) stays in view.
+    await this.dialogue.say(spillLine(why), cup.image.x, cup.rect.y - 2, { voice: 'theo', duration: SPILL_MS });
     if (!this.running) return;
     resetLevel(this.state);
     this.drawCups();
