@@ -451,20 +451,22 @@
       "_note": "the slide ride: the view down the slide from its top platform; the bed's geometry is measured into SLIDE in src/puzzles/slide.ts"
     },
     "obstacle_leaf": {
-      "status": "placeholder",
+      "status": "redrawn",
       "size": [
         52,
         32
       ],
-      "_note": "a pile of autumn leaves on the slide"
+      "_note": "a heap of the ambient leaves, for the slide ride",
+      "file": "slide/obstacle_leaf.png"
     },
     "obstacle_mud": {
-      "status": "placeholder",
+      "status": "redrawn",
       "size": [
         60,
         26
       ],
-      "_note": "a mud splat on the slide"
+      "_note": "a wet mud splat, for the slide ride",
+      "file": "slide/obstacle_mud.png"
     },
     "bg_foyer": {
       "file": "foyer/bg_0.png",
@@ -690,6 +692,15 @@
         48
       ],
       "_note": "the teacup overfilled: tea over the rim, down the sides and on the saucer; shown from the spill until the level resets"
+    },
+    "heart": {
+      "file": "slide/heart.png",
+      "status": "redrawn",
+      "size": [
+        16,
+        14
+      ],
+      "_note": "the slide ride's bumps-left counter"
     }
   },
   "spritesheets": {
